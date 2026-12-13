@@ -27,6 +27,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_URL: jdbc:postgresql://postgres:5432/nexusflow
 
     ports:
       - "5432:5432"
@@ -67,6 +68,7 @@ services:
 
       SPRING_DATA_REDIS_HOST: ${SPRING_DATA_REDIS_HOST}
       SPRING_DATA_REDIS_PORT: ${SPRING_DATA_REDIS_PORT}
+      SERVER_PORT: 8080
 
     networks:
       - nexusflow-network
