@@ -14,7 +14,7 @@ services:
       - nexusflow-network
 
   postgres:
-    image: postgres:17
+    image: pgvector/pgvector:pg17 
     container_name: nexusflow-postgres
     restart: unless-stopped
     environment:
