@@ -91,6 +91,9 @@ jobs:
 
             docker compose config --quiet
             docker compose pull
+            docker compose run --rm --no-deps nginx nginx -t
             docker compose up -d --remove-orphans
+            docker compose exec -T nginx nginx -t
+            docker compose exec -T nginx nginx -s reload
             docker compose ps
             docker image prune -f
