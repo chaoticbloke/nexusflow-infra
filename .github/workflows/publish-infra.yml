@@ -1,0 +1,58 @@
+name: Publish NexusFlow Infrastructure
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'docker-compose.yml'
+      - 'nginx/**'
+      - 'deployment/**'
+      - '.github/workflows/publish-infra.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexusflow-infra-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Package and upload deployment configuration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout infrastructure repository
+        uses: actions/checkout@v4
+
+      - name: Create deployment bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -r "dist/nexusflow-infra-${GITHUB_SHA}.zip" \
+            docker-compose.yml \
+            nginx/
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-southeast-2
+
+      - name: Upload deployment bundle to private S3 bucket
+        shell: bash
+        run: |
+          set -euo pipefail
+          aws s3 cp \
+            "dist/nexusflow-infra-${GITHUB_SHA}.zip" \
+            "s3://nexusflow-deployment-s3b/releases/${GITHUB_SHA}/nexusflow-infra.zip" \
+            --only-show-errors
+
+      - name: Publish bundle checksum
+        shell: bash
+        run: |
+          sha256sum "dist/nexusflow-infra-${GITHUB_SHA}.zip"
